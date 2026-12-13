@@ -36,7 +36,7 @@ class SavesPageState extends State<SavesPage> {
     _data = Future.wait([
       widget.api.saves(),
       widget.api.savesStorage(),
-      widget.api.storageKinds().catchError((_) => <String, bool>{'s3': true, 'webdav': true}),
+      widget.api.storageKinds().catchError((_) => <String, bool>{}),
     ]).then((r) => (r[0] as CloudSaves, r[1] as SavesStorage, r[2] as Map<String, bool>));
   });
 
@@ -337,8 +337,7 @@ class SavesPageState extends State<SavesPage> {
         ),
         const SizedBox(height: 20),
       ],
-      // One tap, nothing to type: the clouds come first when the deployment
-      // offers them. Running your own storage is the advanced case below.
+      // One tap, nothing to type: automated cloud drives come first.
       if (kinds['gdrive'] == true || kinds['onedrive'] == true) ...[
         hint(l.savesCloudHint),
         Wrap(
@@ -346,49 +345,64 @@ class SavesPageState extends State<SavesPage> {
           runSpacing: 8,
           children: [
             if (kinds['gdrive'] == true)
-              OutlinedButton.icon(
-                icon: const Icon(Icons.add_to_drive),
-                label: const Text('Google Drive'),
-                onPressed: () => _connectCloud('gdrive'),
-              ),
+              storage.connected
+                  ? OutlinedButton.icon(
+                      icon: const Icon(Icons.add_to_drive),
+                      label: const Text('Google Drive'),
+                      onPressed: () => _connectCloud('gdrive'),
+                    )
+                  : FilledButton.icon(
+                      icon: const Icon(Icons.add_to_drive),
+                      label: const Text('Google Drive'),
+                      onPressed: () => _connectCloud('gdrive'),
+                    ),
             if (kinds['onedrive'] == true)
-              OutlinedButton.icon(
-                icon: const Icon(Icons.cloud_outlined),
-                label: const Text('OneDrive'),
-                onPressed: () => _connectCloud('onedrive'),
-              ),
+              storage.connected
+                  ? OutlinedButton.icon(
+                      icon: const Icon(Icons.cloud_outlined),
+                      label: const Text('OneDrive'),
+                      onPressed: () => _connectCloud('onedrive'),
+                    )
+                  : FilledButton.icon(
+                      icon: const Icon(Icons.cloud_outlined),
+                      label: const Text('OneDrive'),
+                      onPressed: () => _connectCloud('onedrive'),
+                    ),
           ],
         ),
         const SizedBox(height: 8),
       ],
-      ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-        title: Text(l.savesAdvanced, style: TextStyle(color: t.ink2, fontSize: 14)),
-        subtitle: Text(
-          l.savesAdvancedSub,
-          style: TextStyle(color: t.muted, fontSize: 12),
-        ),
-        initiallyExpanded: storage.connected && (storage.kind == 's3' || storage.kind == 'webdav'),
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.storage_outlined),
-                label: Text(storage.connected && storage.kind == 's3' ? l.savesEditBucket : l.savesS3Bucket),
-                onPressed: () => _connect(storage, 's3'),
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.dns_outlined),
-                label: Text(storage.connected && storage.kind == 'webdav' ? l.savesEditWebdav : 'WebDAV'),
-                onPressed: () => _connect(storage, 'webdav'),
-              ),
-            ],
+      if (kinds['s3'] == true || kinds['webdav'] == true)
+        ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+          title: Text(l.savesAdvanced, style: TextStyle(color: t.ink2, fontSize: 14)),
+          subtitle: Text(
+            l.savesAdvancedSub,
+            style: TextStyle(color: t.muted, fontSize: 12),
           ),
-          const SizedBox(height: 8),
-        ],
-      ),
+          initiallyExpanded: storage.connected && (storage.kind == 's3' || storage.kind == 'webdav'),
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (kinds['s3'] == true)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.storage_outlined),
+                    label: Text(storage.connected && storage.kind == 's3' ? l.savesEditBucket : l.savesS3Bucket),
+                    onPressed: () => _connect(storage, 's3'),
+                  ),
+                if (kinds['webdav'] == true)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.dns_outlined),
+                    label: Text(storage.connected && storage.kind == 'webdav' ? l.savesEditWebdav : 'WebDAV'),
+                    onPressed: () => _connect(storage, 'webdav'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
     ];
   }
 }

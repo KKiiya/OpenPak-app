@@ -37,7 +37,7 @@ void main() {
         }
         return switch (req.url.path) {
           '/api/v1/me/saves' => _json({'saves': [], 'usage': {'allowance_used': 0, 'allowance': 1 << 20}}),
-          '/api/v1/me/saves/storage/kinds' => _json({'s3': true}),
+          '/api/v1/me/saves/storage/kinds' => _json({'s3': true, 'webdav': true}),
           _ => _json({'connected': false}),
         };
       }),
@@ -98,7 +98,7 @@ void main() {
             ],
             'usage': {'allowance_used': 950, 'allowance': 1000},
           }),
-          '/api/v1/me/saves/storage/kinds' => _json({'s3': true}),
+          '/api/v1/me/saves/storage/kinds' => _json({'s3': true, 'webdav': true}),
           _ => _json({'connected': false}),
         };
       }),
@@ -146,7 +146,7 @@ void main() {
         }
         return switch (req.url.path) {
           '/api/v1/me/saves' => _json({'saves': [], 'usage': {'allowance_used': 2048, 'allowance': 1 << 20}}),
-          '/api/v1/me/saves/storage/kinds' => _json({'s3': true}),
+          '/api/v1/me/saves/storage/kinds' => _json({'s3': true, 'webdav': true}),
           _ => _json({
             'connected': true,
             'kind': 'webdav',
@@ -166,5 +166,25 @@ void main() {
     await tester.tap(move);
     await tester.pumpAndSettle();
     expect(calls, ['POST /api/v1/me/saves/storage/move']);
+  });
+
+  testWidgets('hides S3 and WebDAV when deployment offers only Google Drive', (tester) async {
+    final api = OpenPakApi(
+      baseUrl: 'http://x',
+      token: 't',
+      client: MockClient((req) async {
+        return switch (req.url.path) {
+          '/api/v1/me/saves' => _json({'saves': [], 'usage': {'allowance_used': 0, 'allowance': 25 << 20}}),
+          '/api/v1/me/saves/storage/kinds' => _json({'gdrive': true, 'onedrive': false, 's3': false, 'webdav': false}),
+          _ => _json({'connected': false}),
+        };
+      }),
+    );
+    await tester.pumpWidget(localizedApp(theme: openPakLight(), home: Scaffold(body: SavesPage(api: api))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Google Drive'), findsOneWidget);
+    expect(find.byType(ExpansionTile), findsNothing);
+    expect(find.text('WebDAV'), findsNothing);
   });
 }
