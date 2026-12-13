@@ -699,6 +699,7 @@ class SavesStorage {
     this.url,
     this.username,
     this.account,
+    this.switchingFrom,
     this.endpoint,
     this.region,
     this.bucket,
@@ -713,11 +714,12 @@ class SavesStorage {
   });
   final bool connected;
 
-  /// s3 | webdav | gdrive | onedrive | dropbox | pcloud.
+  /// s3 | webdav | gdrive | onedrive | dropbox | pcloud | nextcloud.
   final String? kind;
-  final String? url; // webdav
-  final String? username; // webdav
+  final String? url; // webdav / nextcloud
+  final String? username; // webdav / nextcloud
   final String? account; // oauth: the e-mail the provider reported
+  final String? switchingFrom;
   final String? endpoint;
   final String? region;
   final String? bucket;
@@ -733,6 +735,11 @@ class SavesStorage {
   /// One line naming the storage, whatever its kind.
   String get name => switch (kind) {
     'webdav' => url ?? 'WebDAV',
+    'nextcloud' => () {
+      final host = Uri.tryParse(url ?? '')?.host ?? '';
+      if (username != null && host.isNotEmpty) return 'Nextcloud · $username @ $host';
+      return host.isNotEmpty ? 'Nextcloud · $host' : 'Nextcloud';
+    }(),
     'gdrive' => account == null ? 'Google Drive' : 'Google Drive · $account',
     'onedrive' => account == null ? 'OneDrive' : 'OneDrive · $account',
     'dropbox' => account == null ? 'Dropbox' : 'Dropbox · $account',
@@ -746,6 +753,7 @@ class SavesStorage {
     url: j['url'] as String?,
     username: j['username'] as String?,
     account: (j['account'] as String?)?.isEmpty == true ? null : j['account'] as String?,
+    switchingFrom: (j['switching_from'] as String?)?.isEmpty == true ? null : j['switching_from'] as String?,
     endpoint: j['endpoint'] as String?,
     region: j['region'] as String?,
     bucket: j['bucket'] as String?,
@@ -1231,6 +1239,31 @@ class OpenPakApi {
       headers: _headers(),
     ));
     return Uri.parse(body['url'] as String);
+  }
+
+  /// POST /me/saves/storage/nextcloud/start — starts Nextcloud Login Flow v2.
+  Future<(Uri loginUrl, String flowToken)> startNextcloudStorage(String server) async {
+    final body = await _decode(
+      await _http.post(
+        _uri('/me/saves/storage/nextcloud/start'),
+        headers: _headers(json: true),
+        body: jsonEncode({'server': server}),
+      ),
+    );
+    return (Uri.parse(body['login_url'] as String), body['flow_token'] as String);
+  }
+
+  /// POST /me/saves/storage/nextcloud/poll — returns (false, null) while pending, or (true, warning) once connected.
+  Future<(bool ready, String? warning)> pollNextcloudStorage(String flowToken) async {
+    final resp = await _http.post(
+      _uri('/me/saves/storage/nextcloud/poll'),
+      headers: _headers(json: true),
+      body: jsonEncode({'flow_token': flowToken}),
+    );
+    if (resp.statusCode == 202) return (false, null);
+    final body = await _decode(resp);
+    final w = body['warning'] as String?;
+    return (true, w == null || w.isEmpty ? null : w);
   }
 
   /// GET /me/invitations — reading this consumes nothing.

@@ -180,6 +180,7 @@ void main() {
             'onedrive': true,
             'dropbox': true,
             'pcloud': true,
+            'nextcloud': true,
             's3': false,
             'webdav': false,
           }),
@@ -194,6 +195,7 @@ void main() {
     expect(find.text('OneDrive'), findsOneWidget);
     expect(find.text('Dropbox'), findsOneWidget);
     expect(find.text('pCloud'), findsOneWidget);
+    expect(find.text('Nextcloud'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
     expect(find.text('WebDAV'), findsNothing);
   });

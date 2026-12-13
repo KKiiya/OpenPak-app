@@ -107,6 +107,63 @@ class SavesPageState extends State<SavesPage> {
     }
   }
 
+  Future<void> _connectNextcloud() async {
+    final l = context.l10n;
+    final ctrl = TextEditingController();
+    final server = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Connect Nextcloud'),
+        content: TextField(
+          controller: ctrl,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: const InputDecoration(
+            labelText: 'Nextcloud server URL',
+            hintText: 'https://cloud.example.org',
+            isDense: true,
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: Text(l.commonContinue)),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (server == null || server.isEmpty) return;
+    try {
+      final (loginUrl, flowToken) = await widget.api.startNextcloudStorage(server);
+      if (!await launchUrl(loginUrl, mode: LaunchMode.externalApplication)) {
+        if (mounted) showToast(context, l.savesBrowserFailed);
+        return;
+      }
+      if (!mounted) return;
+      final done = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Approve in Nextcloud'),
+          content: const Text('Grant access in your Nextcloud browser tab, then tap Continue to finish.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.commonContinue)),
+          ],
+        ),
+      );
+      if (done != true) return;
+      final (ready, warning) = await widget.api.pollNextcloudStorage(flowToken);
+      if (!mounted) return;
+      if (!ready) {
+        showToast(context, 'Still waiting for approval in Nextcloud.');
+      } else {
+        showToast(context, warning == null ? l.savesConnected : l.savesConnectedWarning(warning));
+        reload();
+      }
+    } on ApiException catch (e) {
+      if (mounted) showToast(context, apiErrorText(l, e));
+    }
+  }
+
   Future<void> _delete(SaveVersion v) async {
     final l = context.l10n;
     if (await _confirm(l.savesDeleteTitle, l.savesDeleteBody)) {
@@ -338,10 +395,12 @@ class SavesPageState extends State<SavesPage> {
         const SizedBox(height: 20),
       ],
       // One tap, nothing to type: automated cloud drives come first.
-      if (kinds['gdrive'] == true ||
-          kinds['onedrive'] == true ||
-          kinds['dropbox'] == true ||
-          kinds['pcloud'] == true) ...[
+      if (!(storage.moveState?.startsWith('moving') ?? false) &&
+          (kinds['gdrive'] == true ||
+              kinds['onedrive'] == true ||
+              kinds['dropbox'] == true ||
+              kinds['pcloud'] == true ||
+              kinds['nextcloud'] == true)) ...[
         hint(l.savesCloudHint),
         Wrap(
           spacing: 8,
@@ -365,6 +424,18 @@ class SavesPageState extends State<SavesPage> {
                         label: Text(label),
                         onPressed: () => _connectCloud(key),
                       ),
+            if (kinds['nextcloud'] == true)
+              storage.connected
+                  ? OutlinedButton.icon(
+                      icon: const Icon(Icons.dns_outlined),
+                      label: const Text('Nextcloud'),
+                      onPressed: _connectNextcloud,
+                    )
+                  : FilledButton.icon(
+                      icon: const Icon(Icons.dns_outlined),
+                      label: const Text('Nextcloud'),
+                      onPressed: _connectNextcloud,
+                    ),
           ],
         ),
         const SizedBox(height: 8),
