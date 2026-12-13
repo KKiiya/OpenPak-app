@@ -11,6 +11,12 @@
 Generated from git history on 2026-09-15. `git log` stays the source
 of truth; this file is the readable summary.
 
+## v0.35.1 — 2026-12-13
+
+- OpenPak has a new launcher icon and light and dark themes in jade and navy.
+- Account and Support now open without checking for Pakka. You can still submit help requests from Support.
+- Cloud saves support Dropbox, pCloud and Nextcloud on servers that offer them. The app keeps one drive active during transfers.
+
 ## v0.34.1 — 2026-12-11
 - Clean post-purge release rebuilding Android release APKs from the rewritten repository history.
 
