@@ -10,18 +10,20 @@ import 'l10n.dart';
 import 'rewards_glance.dart';
 import 'parental_controls_page.dart';
 import 'rewards_cards.dart';
+import 'saves_page.dart';
 import 'theme.dart';
 import 'two_factor_page.dart';
 import 'widgets.dart';
 
 /// Who you are, what is linked, how you sign in, and where you are signed in.
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key, required this.api, required this.onSignedOut, this.glance});
+  const AccountPage({super.key, required this.api, required this.onSignedOut, this.glance, this.onOpenSaves});
   final OpenPakApi api;
 
   /// The Rewards summary shared with the tab bar; the page makes its own when not given one.
   final RewardsGlance? glance;
   final Future<void> Function() onSignedOut;
+  final VoidCallback? onOpenSaves;
 
   @override
   State<AccountPage> createState() => _AccountPageState();
@@ -50,11 +52,15 @@ class _AccountPageState extends State<AccountPage> {
       widget.api.sessions(),
       widget.api.friends().catchError((_) => <Friend>[]),
       widget.api.friendRequests().catchError((_) => FriendRequests(incoming: [], outgoing: [])),
+      widget.api.savesStorage().then<SavesStorage?>((s) => s).catchError((_) => null),
+      widget.api.storageKinds().catchError((_) => <String, bool>{}),
     ]).then((r) => (
       r[0] as Account,
       r[1] as List<WebSession>,
       r[2] as List<Friend>,
       r[3] as FriendRequests,
+      r[4] as SavesStorage?,
+      r[5] as Map<String, bool>,
     ));
   });
 
@@ -75,8 +81,11 @@ class _AccountPageState extends State<AccountPage> {
             if (snap.hasError) {
               return LoadFailure(snap.error);
             }
-            final (me, sessions, friends, requests) = snap.data!;
+            final (me, sessions, friends, requests, storage, kinds) = snap.data!;
             final incoming = requests.incoming;
+            final showDrivePrompt = storage != null &&
+                !storage.connected &&
+                ['gdrive', 'onedrive', 'dropbox', 'pcloud', 'nextcloud'].any((k) => kinds[k] == true);
             // A Column rather than a ListView: the section nav scrolls to a
             // section by its key, and a lazy list has not built the far ones.
             return Column(
@@ -97,6 +106,42 @@ class _AccountPageState extends State<AccountPage> {
               children: [
                 _ProfileCard(key: _overview, api: widget.api, me: me, onTap: () => _openDetails(me)),
                 RewardsSummaryCard(api: widget.api, glance: _glance),
+                if (showDrivePrompt) ...[
+                  const SizedBox(height: 12),
+                  Panel(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Connect your cloud drive for saves',
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Without a connected drive, your account is limited to 25 MB of cloud saves on OpenPak. Connect Google Drive, Dropbox, Nextcloud, and more for your own space.',
+                            style: TextStyle(color: t.muted, fontSize: 13, height: 1.4),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            icon: const Icon(Icons.cloud_upload_outlined),
+                            label: const Text('Connect a drive'),
+                            onPressed: () {
+                              if (widget.onOpenSaves != null) {
+                                widget.onOpenSaves!();
+                              } else {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => SavesPage(api: widget.api)),
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 // IntrinsicHeight: the three cards match, sub line or not.
                 IntrinsicHeight(
@@ -709,7 +754,7 @@ class _CodeWell extends StatelessWidget {
   }
 }
 
-typedef _AccountData = (Account, List<WebSession>, List<Friend>, FriendRequests);
+typedef _AccountData = (Account, List<WebSession>, List<Friend>, FriendRequests, SavesStorage?, Map<String, bool>);
 
 /// The site's section nav on a phone: a row of pill links that stays put
 /// under the header and scrolls sideways; a tap brings the section into view.

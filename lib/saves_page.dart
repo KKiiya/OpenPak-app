@@ -395,12 +395,10 @@ class SavesPageState extends State<SavesPage> {
         const SizedBox(height: 20),
       ],
       // One tap, nothing to type: automated cloud drives come first.
+      // Hide the drive that is already connected so players only see other drives to switch to.
       if (!(storage.moveState?.startsWith('moving') ?? false) &&
-          (kinds['gdrive'] == true ||
-              kinds['onedrive'] == true ||
-              kinds['dropbox'] == true ||
-              kinds['pcloud'] == true ||
-              kinds['nextcloud'] == true)) ...[
+          ['gdrive', 'onedrive', 'dropbox', 'pcloud', 'nextcloud']
+              .any((k) => kinds[k] == true && (!storage.connected || storage.kind != k))) ...[
         hint(l.savesCloudHint),
         Wrap(
           spacing: 8,
@@ -412,7 +410,7 @@ class SavesPageState extends State<SavesPage> {
               ('dropbox', Icons.inventory_2_outlined, 'Dropbox'),
               ('pcloud', Icons.cloud_queue, 'pCloud'),
             ])
-              if (kinds[key] == true)
+              if (kinds[key] == true && (!storage.connected || storage.kind != key))
                 storage.connected
                     ? OutlinedButton.icon(
                         icon: Icon(icon),
@@ -424,7 +422,7 @@ class SavesPageState extends State<SavesPage> {
                         label: Text(label),
                         onPressed: () => _connectCloud(key),
                       ),
-            if (kinds['nextcloud'] == true)
+            if (kinds['nextcloud'] == true && (!storage.connected || storage.kind != 'nextcloud'))
               storage.connected
                   ? OutlinedButton.icon(
                       icon: const Icon(Icons.dns_outlined),

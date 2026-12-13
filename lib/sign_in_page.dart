@@ -442,6 +442,11 @@ class _RegisterDialogState extends State<_RegisterDialog> {
             ),
             const SizedBox(height: 12),
             Text(l.handleRules, style: TextStyle(color: Theme.of(context).extension<Tokens>()?.muted, fontSize: 13)),
+            const SizedBox(height: 10),
+            Text(
+              'Cloud saves include 25 MB on OpenPak. After verifying and signing in, connect your own cloud drive (Google Drive, Dropbox, Nextcloud, and more) in Saves.',
+              style: TextStyle(color: Theme.of(context).extension<Tokens>()?.muted, fontSize: 13),
+            ),
           ],
         ),
       ),

@@ -30,7 +30,12 @@ class _ShellState extends State<Shell> {
     InvitationsPage(api: widget.api),
     TitlesPage(api: widget.api),
     SavesPage(api: widget.api),
-    AccountPage(api: widget.api, onSignedOut: widget.onSignedOut, glance: _glance),
+    AccountPage(
+      api: widget.api,
+      onSignedOut: widget.onSignedOut,
+      glance: _glance,
+      onOpenSaves: () => setState(() => _index = 3),
+    ),
   ];
 
   @override
