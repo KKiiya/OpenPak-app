@@ -168,14 +168,21 @@ void main() {
     expect(calls, ['POST /api/v1/me/saves/storage/move']);
   });
 
-  testWidgets('hides S3 and WebDAV when deployment offers only Google Drive', (tester) async {
+  testWidgets('hides S3 and WebDAV when deployment offers automated drives only', (tester) async {
     final api = OpenPakApi(
       baseUrl: 'http://x',
       token: 't',
       client: MockClient((req) async {
         return switch (req.url.path) {
           '/api/v1/me/saves' => _json({'saves': [], 'usage': {'allowance_used': 0, 'allowance': 25 << 20}}),
-          '/api/v1/me/saves/storage/kinds' => _json({'gdrive': true, 'onedrive': false, 's3': false, 'webdav': false}),
+          '/api/v1/me/saves/storage/kinds' => _json({
+            'gdrive': true,
+            'onedrive': true,
+            'dropbox': true,
+            'pcloud': true,
+            's3': false,
+            'webdav': false,
+          }),
           _ => _json({'connected': false}),
         };
       }),
@@ -184,6 +191,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Google Drive'), findsOneWidget);
+    expect(find.text('OneDrive'), findsOneWidget);
+    expect(find.text('Dropbox'), findsOneWidget);
+    expect(find.text('pCloud'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
     expect(find.text('WebDAV'), findsNothing);
   });

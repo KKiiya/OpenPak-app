@@ -338,36 +338,33 @@ class SavesPageState extends State<SavesPage> {
         const SizedBox(height: 20),
       ],
       // One tap, nothing to type: automated cloud drives come first.
-      if (kinds['gdrive'] == true || kinds['onedrive'] == true) ...[
+      if (kinds['gdrive'] == true ||
+          kinds['onedrive'] == true ||
+          kinds['dropbox'] == true ||
+          kinds['pcloud'] == true) ...[
         hint(l.savesCloudHint),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (kinds['gdrive'] == true)
-              storage.connected
-                  ? OutlinedButton.icon(
-                      icon: const Icon(Icons.add_to_drive),
-                      label: const Text('Google Drive'),
-                      onPressed: () => _connectCloud('gdrive'),
-                    )
-                  : FilledButton.icon(
-                      icon: const Icon(Icons.add_to_drive),
-                      label: const Text('Google Drive'),
-                      onPressed: () => _connectCloud('gdrive'),
-                    ),
-            if (kinds['onedrive'] == true)
-              storage.connected
-                  ? OutlinedButton.icon(
-                      icon: const Icon(Icons.cloud_outlined),
-                      label: const Text('OneDrive'),
-                      onPressed: () => _connectCloud('onedrive'),
-                    )
-                  : FilledButton.icon(
-                      icon: const Icon(Icons.cloud_outlined),
-                      label: const Text('OneDrive'),
-                      onPressed: () => _connectCloud('onedrive'),
-                    ),
+            for (final (key, icon, label) in [
+              ('gdrive', Icons.add_to_drive, 'Google Drive'),
+              ('onedrive', Icons.cloud_outlined, 'OneDrive'),
+              ('dropbox', Icons.inventory_2_outlined, 'Dropbox'),
+              ('pcloud', Icons.cloud_queue, 'pCloud'),
+            ])
+              if (kinds[key] == true)
+                storage.connected
+                    ? OutlinedButton.icon(
+                        icon: Icon(icon),
+                        label: Text(label),
+                        onPressed: () => _connectCloud(key),
+                      )
+                    : FilledButton.icon(
+                        icon: Icon(icon),
+                        label: Text(label),
+                        onPressed: () => _connectCloud(key),
+                      ),
           ],
         ),
         const SizedBox(height: 8),

@@ -713,11 +713,11 @@ class SavesStorage {
   });
   final bool connected;
 
-  /// s3 | webdav | gdrive | onedrive.
+  /// s3 | webdav | gdrive | onedrive | dropbox | pcloud.
   final String? kind;
   final String? url; // webdav
   final String? username; // webdav
-  final String? account; // gdrive / onedrive: the e-mail the provider reported
+  final String? account; // oauth: the e-mail the provider reported
   final String? endpoint;
   final String? region;
   final String? bucket;
@@ -735,6 +735,8 @@ class SavesStorage {
     'webdav' => url ?? 'WebDAV',
     'gdrive' => account == null ? 'Google Drive' : 'Google Drive · $account',
     'onedrive' => account == null ? 'OneDrive' : 'OneDrive · $account',
+    'dropbox' => account == null ? 'Dropbox' : 'Dropbox · $account',
+    'pcloud' => account == null ? 'pCloud' : 'pCloud · $account',
     _ => '$bucket · $endpoint',
   };
 
