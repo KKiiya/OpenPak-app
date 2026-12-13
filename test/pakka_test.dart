@@ -97,9 +97,10 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('an eligible account sees the entry in Account', (tester) async {
+  testWidgets('Account no longer offers bot chat to eligible accounts', (tester) async {
     await pump(tester, AccountPage(api: fake.api, onSignedOut: () async {}));
-    expect(find.text('Pakka'), findsOneWidget);
+    expect(find.text('Pakka'), findsNothing);
+    expect(fake.calls, isNot(contains('GET /state')));
   });
 
   testWidgets('a state that cannot be fetched shows no entry', (tester) async {

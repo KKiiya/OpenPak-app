@@ -7,7 +7,6 @@ import 'package:share_plus/share_plus.dart';
 import 'api.dart';
 import 'l10n.dart';
 import 'open_url.dart';
-import 'pakka_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -95,7 +94,7 @@ class SupportPage extends StatefulWidget {
 }
 
 class _SupportPageState extends State<SupportPage> {
-  late Future<(TicketList, bool)> _data;
+  late Future<TicketList> _data;
   late final _subject = TextEditingController(text: widget.subject);
   late final _message = TextEditingController(text: widget.message);
   String? _category;
@@ -117,12 +116,7 @@ class _SupportPageState extends State<SupportPage> {
   }
 
   void _load() => setState(() {
-    _data = () async {
-      final list = await widget.api.tickets();
-      // Fail closed: no state, no way in to Pakka.
-      final pakka = await widget.api.pakkaState().then((s) => s.visible, onError: (_) => false);
-      return (list, pakka);
-    }();
+    _data = widget.api.tickets();
   });
 
   Future<void> _send(TicketList list) async {
@@ -172,7 +166,7 @@ class _SupportPageState extends State<SupportPage> {
       body: RefreshIndicator(
         edgeOffset: glassTop(context),
         onRefresh: () async => _load(),
-        child: FutureBuilder<(TicketList, bool)>(
+        child: FutureBuilder<TicketList>(
           future: _data,
           builder: (context, snap) {
             if (snap.connectionState == ConnectionState.waiting) {
@@ -186,24 +180,12 @@ class _SupportPageState extends State<SupportPage> {
               );
             }
             if (err != null) return LoadFailure(err);
-            final (list, pakka) = snap.data!;
+            final list = snap.data!;
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: pagePadding(context, top: 16, bottom: 32),
               children: [
                 Text(l.supportSub, style: TextStyle(color: t.muted)),
-                if (pakka) ...[
-                  const SizedBox(height: 12),
-                  Panel(
-                    child: ListTile(
-                      leading: const PakkaAvatar(size: 36),
-                      title: Text(l.pakkaTitle),
-                      subtitle: Text(l.supportPakkaCta),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PakkaPage(api: widget.api))),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 12),
                 SectionLabel(l.supportYours, trailing: list.tickets.isEmpty ? null : '${list.tickets.length}'),
                 if (list.tickets.isEmpty)

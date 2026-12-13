@@ -7,7 +7,6 @@ import 'console_password_row.dart';
 import 'crash_reports.dart';
 import 'discord_row.dart';
 import 'l10n.dart';
-import 'pakka_page.dart';
 import 'rewards_glance.dart';
 import 'parental_controls_page.dart';
 import 'rewards_cards.dart';
@@ -51,14 +50,11 @@ class _AccountPageState extends State<AccountPage> {
       widget.api.sessions(),
       widget.api.friends().catchError((_) => <Friend>[]),
       widget.api.friendRequests().catchError((_) => FriendRequests(incoming: [], outgoing: [])),
-      // Fail closed: a state that cannot be fetched means no way in to Pakka.
-      widget.api.pakkaState().then((s) => s.visible, onError: (_) => false),
     ]).then((r) => (
       r[0] as Account,
       r[1] as List<WebSession>,
       r[2] as List<Friend>,
       r[3] as FriendRequests,
-      r[4] as bool,
     ));
   });
 
@@ -79,7 +75,7 @@ class _AccountPageState extends State<AccountPage> {
             if (snap.hasError) {
               return LoadFailure(snap.error);
             }
-            final (me, sessions, friends, requests, pakka) = snap.data!;
+            final (me, sessions, friends, requests) = snap.data!;
             final incoming = requests.incoming;
             // A Column rather than a ListView: the section nav scrolls to a
             // section by its key, and a lazy list has not built the far ones.
@@ -115,20 +111,6 @@ class _AccountPageState extends State<AccountPage> {
                   ],
                   ),
                 ),
-                if (pakka) ...[
-                  const SizedBox(height: 12),
-                  Panel(
-                    child: ListTile(
-                      leading: const PakkaAvatar(size: 36),
-                      title: Text(l.pakkaTitle),
-                      subtitle: Text(l.pakkaAccountSub, style: TextStyle(color: t.muted)),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => PakkaPage(api: widget.api)),
-                      ),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 12),
                 AccountHub(api: widget.api),
                 if (incoming.isNotEmpty) ...[
@@ -727,7 +709,7 @@ class _CodeWell extends StatelessWidget {
   }
 }
 
-typedef _AccountData = (Account, List<WebSession>, List<Friend>, FriendRequests, bool);
+typedef _AccountData = (Account, List<WebSession>, List<Friend>, FriendRequests);
 
 /// The site's section nav on a phone: a row of pill links that stays put
 /// under the header and scrolls sideways; a tap brings the section into view.

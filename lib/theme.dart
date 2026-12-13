@@ -68,17 +68,17 @@ class Tokens extends ThemeExtension<Tokens> {
     raised: Color(0xFFFFFFFF),
     sunk: Color(0xFFDDE4EE),
     ink2: Color(0xFF334155),
-    muted: Color(0xFF5B697D),
+    muted: Color(0xFF506374),
     faint: Color(0xFF8C99AD),
     line: Color(0xFFDCE3ED),
     line2: Color(0xFFC2CCDB),
     cardLine: Color(0xFFDCE3ED),
-    cursor: Color(0xFF0891B2),
-    cursor2: Color(0xFF22D3EE),
-    accent2: Color(0xFF2563EB),
+    cursor: Color(0xFF007D79),
+    cursor2: Color(0xFF53D3C4),
+    accent2: Color(0xFF007D79),
     onAccent: Color(0xFFFFFFFF),
-    accentWeak: Color(0xFFE8F0FE),
-    accentLine: Color(0xFFBFD4FC),
+    accentWeak: Color(0xFFE0F5F1),
+    accentLine: Color(0xFFA6DCD5),
     ok: Color(0xFF0D8A4B),
     okWeak: Color(0xFFE3F7EC),
     okLine: Color(0xFFA7E3C3),
@@ -99,7 +99,7 @@ class Tokens extends ThemeExtension<Tokens> {
 
   static const dark = Tokens(
     paper2: Color(0xFF151C28),
-    raised: Color(0xFF1A2232),
+    raised: Color(0xFF142938),
     sunk: Color(0xFF0A0E15),
     ink2: Color(0xFFCBD5E1),
     muted: Color(0xFF8B9BB2),
@@ -107,12 +107,12 @@ class Tokens extends ThemeExtension<Tokens> {
     line: Color(0xFF243044),
     line2: Color(0xFF33435D),
     cardLine: Color(0xFF243044),
-    cursor: Color(0xFF22D3EE),
-    cursor2: Color(0xFF7EF2FF),
-    accent2: Color(0xFF93C5FD),
-    onAccent: Color(0xFF081226),
-    accentWeak: Color(0xFF142544),
-    accentLine: Color(0xFF25467D),
+    cursor: Color(0xFF53D3C4),
+    cursor2: Color(0xFF92EBDC),
+    accent2: Color(0xFF92EBDC),
+    onAccent: Color(0xFF0B1C29),
+    accentWeak: Color(0xFF103635),
+    accentLine: Color(0xFF24635F),
     ok: Color(0xFF34D399),
     okWeak: Color(0xFF0F2C23),
     okLine: Color(0xFF1D5744),
@@ -153,11 +153,11 @@ List<BoxShadow> cursorShadows(Color gap, Color ring) => [
 /// Read the palette without threading it through every widget.
 Tokens tokensOf(BuildContext context) => Theme.of(context).extension<Tokens>()!;
 
-const _accentLight = Color(0xFF1D4ED8); // --accent (Signal Pak Cobalt)
-const _accentDark = Color(0xFF60A5FA);
-const _paperLight = Color(0xFFF1F4F8);
-const _paperDark = Color(0xFF0F141D);
-const _inkLight = Color(0xFF0F172A);
+const _accentLight = Color(0xFF006E6A); // --accent (Relay Jade)
+const _accentDark = Color(0xFF53D3C4);
+const _paperLight = Color(0xFFF5F7F9);
+const _paperDark = Color(0xFF0B1C29);
+const _inkLight = Color(0xFF142938);
 const _inkDark = Color(0xFFF1F5F9);
 
 ThemeData _base(Brightness b, Color accent, Color paper, Color ink, Tokens t) {

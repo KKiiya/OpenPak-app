@@ -7,7 +7,7 @@ void main() {
   // different. A copy is only as good as the thing that notices it went stale,
   // so when the website is checked out next door, compare them.
   test('the bundled logo matches the website', () {
-    final upstream = File('../website/web/static/icon.svg');
+    final upstream = File('../../platforms/core/infra/website/web/static/icon.svg');
     if (!upstream.existsSync()) {
       // A clean checkout of this repo alone: nothing to compare against.
       return;

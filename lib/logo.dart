@@ -16,7 +16,7 @@ class OpenPakLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/icon.svg',
+    Theme.of(context).brightness == Brightness.dark ? 'assets/icon-dark.svg' : 'assets/icon.svg',
     width: size,
     height: size,
     semanticsLabel: 'OpenPak',
